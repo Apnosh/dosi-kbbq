@@ -33,7 +33,7 @@ breadcrumbs: [{ name: "Locations", url: "/locations/" }]
             <div>
               <h3 style="font-size:.72rem;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);font-weight:600;margin-bottom:6px">Hours</h3>
               <ul class="hours" data-hours='{{ l.hours | json }}'>{% for r in l.hours | hoursRows %}<li><span>{{ r.days }}</span><span>{{ r.time }}</span></li>{% endfor %}</ul>
-              {% for s in special %}<p class="hours-special"><b>{{ s.date }}</b>: {{ s.time }}{% if s.reason %} · {{ s.reason }}{% endif %}</p>{% endfor %}
+              {% include "holiday-hours.njk" %}
             </div>
           </div>
           <div class="map" style="aspect-ratio:16/9"><iframe title="Map to Do Si Korean BBQ {{ l.name }}" src="{{ l.address | mapsEmbed }}" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe></div>
