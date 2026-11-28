@@ -31,7 +31,10 @@ Everything looks like the menus on the table. Keep it that way unless the owner 
 | Styles | `src/assets/css/site.css` |
 
 Hours and holiday hours shown on the site come from the Apnosh portal when it builds; change them there,
-not in the code.
+not in the code. The portal has only the Alki listing, so Kent's weekly hours, and both locations'
+holiday hours, can also go in `specialHours` in `src/_data/locations.json`
+(`{ "date": "2026-12-24", "reason": "Christmas Eve", "closed": true }` or `"open"`/`"close"`).
+The portal wins on any date both list.
 
 ## Rules
 

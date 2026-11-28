@@ -83,7 +83,9 @@ With the slug set, at build time `src/_data/apnosh.js` fetches
 - **Hours / holiday hours / phone**: laid over the location whose name matches the portal's
   listing (`withPortal` in `.eleventy.js`). Today the portal has the Alki listing, so Alki's hours
   come from the portal and Kent's from `locations.json`. If the portal is down, the site builds
-  with `locations.json`.
+  with `locations.json`. Holiday hours are the portal's plus `specialHours` in `locations.json`
+  (the portal wins on a date both list). They show for the next 60 days on the home page and the
+  location pages, the "Open now" line follows them, and a day that has passed hides itself.
 - **Copy**: `hero.headline` and `hero.lede` (the script line under it) on the home page, declared in
   `src/apnosh-content.json`.
 - **Promotions and events**: a running promotion shows as a red bar under the home hero, and

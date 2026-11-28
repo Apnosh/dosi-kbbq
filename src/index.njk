@@ -28,7 +28,7 @@ description: All-you-can-eat Korean BBQ on Alki Beach in West Seattle and in Ken
     <div class="hero__meta">
       <a class="rating" href="#reviews"><b>{{ R.summary.rating }}</b><span class="stars" aria-hidden="true">★</span>Google · {{ R.summary.count }} reviews</a>
       {% for l in [alki, kent] %}
-      <a class="status-line" href="{{ l.page }}" data-hours='{{ l.hours | json }}'><span class="dot"></span><strong>{{ l.name }}</strong><span data-status>{{ l.address.street }}</span></a>
+      <a class="status-line" href="{{ l.page }}" data-hours='{{ l.hours | json }}' data-special='{{ (l.specialHours or []) | json }}'><span class="dot"></span><strong>{{ l.name }}</strong><span data-status>{{ l.address.street }}</span></a>
       {% endfor %}
     </div>
   </div>
@@ -228,11 +228,13 @@ description: All-you-can-eat Korean BBQ on Alki Beach in West Seattle and in Ken
         <div class="loc__body">
           <p class="loc__area">{{ l.neighborhood }}</p>
           <h3>{{ l.name }}</h3>
-          <span class="status-line" data-hours='{{ l.hours | json }}'><span class="dot"></span><span data-status>Hours below</span></span>
+          <span class="status-line" data-hours='{{ l.hours | json }}' data-special='{{ (l.specialHours or []) | json }}'><span class="dot"></span><span data-status>Hours below</span></span>
           <div class="loc__meta">
             <div>
               <h4 class="loc__k">Hours</h4>
               <ul class="hours" data-hours='{{ l.hours | json }}'>{% for r in l.hours | hoursRows %}<li><span>{{ r.days }}</span><span>{{ r.time }}</span></li>{% endfor %}</ul>
+              {%- set special = l.specialHours | upcomingSpecial if l.specialHours else [] %}
+              {% include "holiday-hours.njk" %}
             </div>
             <div>
               <h4 class="loc__k">Find us</h4>

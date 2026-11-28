@@ -54,6 +54,21 @@ function openingHoursSpec(hours) {
   return out;
 }
 
+function mergeSpecial(own, portal) {
+  const byDate = new Map();
+  for (const s of [...(own || []), ...(Array.isArray(portal) ? portal : [])]) if (s && s.date) byDate.set(s.date, s);
+  return [...byDate.values()].sort((a, b) => a.date.localeCompare(b.date));
+}
+
+/* holiday hours for Google: one spec per day, valid that day only; closed is 00:00 to 00:00 */
+function specialHoursSpec(list) {
+  return (list || []).filter((s) => s && s.date).map((s) => {
+    const r = (s.ranges || (s.open ? [{ open: s.open, close: s.close }] : []))[0];
+    const shut = s.closed || !r;
+    return { "@type": "OpeningHoursSpecification", validFrom: s.date, validThrough: s.date, opens: shut ? "00:00" : r.open, closes: shut ? "00:00" : (r.close === "24:00" ? "23:59" : r.close) };
+  });
+}
+
 /* Lay what the owner set in the Apnosh portal over a location. The portal serves ONE listing
    (its primary); we only use it for the location whose name it matches, so Kent's hours never
    land on Alki or the other way round. Anything the portal lacks keeps the site's own value. */
@@ -67,7 +82,8 @@ function withPortal(loc, apnosh) {
     ...loc,
     hours: hasHours ? apnosh.hours : loc.hours,
     phone: p.phone || loc.phone,
-    specialHours: Array.isArray(apnosh.specialHours) ? apnosh.specialHours : [],
+    /* holiday hours: the site's own (locations.json) plus the portal's; the portal wins on a date both list */
+    specialHours: mergeSpecial(loc.specialHours, apnosh.specialHours),
     fromPortal: true,
   };
 }
@@ -83,6 +99,7 @@ function upcomingSpecial(list) {
     .map((s) => {
       const ranges = s.ranges || (s.open ? [{ open: s.open, close: s.close }] : []);
       return {
+        iso: s.date,
         date: new Date(`${s.date}T12:00:00`).toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" }),
         time: s.closed ? "Closed" : span(ranges),
         reason: s.reason || null,
@@ -103,6 +120,7 @@ module.exports = function (eleventyConfig) {
   eleventyConfig.addFilter("openingHoursSpec", openingHoursSpec);
   eleventyConfig.addFilter("withPortal", withPortal);
   eleventyConfig.addFilter("upcomingSpecial", upcomingSpecial);
+  eleventyConfig.addFilter("specialHoursSpec", specialHoursSpec);
   eleventyConfig.addFilter("json", (v) => JSON.stringify(v));
   /* "2026-12-13T18:00:00Z" -> "Sat, Dec 13 · 10 AM" in Seattle time; a bare date has no time */
   eleventyConfig.addFilter("niceDate", (v) => {

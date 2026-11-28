@@ -72,8 +72,8 @@ eleventyComputed:
       </div>
       <div>
         <h2>Hours</h2>
-        <ul class="hours" data-hours='{{ l.hours | json }}'>{% for r in l.hours | hoursRows %}<li><span>{{ r.days }}</span><span>{{ r.time }}</span></li>{% endfor %}</ul>
-        {% for s in special %}<p class="hours-special"><b>{{ s.date }}</b>: {{ s.time }}{% if s.reason %} · {{ s.reason }}{% endif %}</p>{% endfor %}
+        <ul class="hours" data-hours='{{ l.hours | json }}' data-special='{{ l.specialHours | json }}'>{% for r in l.hours | hoursRows %}<li><span>{{ r.days }}</span><span>{{ r.time }}</span></li>{% endfor %}</ul>
+        {% include "holiday-hours.njk" %}
       </div>
       <div class="btn-row">
         <a class="btn btn--red" href="{{ loc.reserveUrl }}" data-apnosh="book" target="_blank" rel="noopener">Reserve</a>

@@ -1,0 +1,7 @@
+{#- holiday hours, from locations.json and the Apnosh portal: the next 60 days, past days hide themselves (site.js) -#}
+{% if special.length %}
+<div class="hours-holiday" data-holidays>
+  <p class="hours-holiday__title">Holiday hours</p>
+  <ul>{% for s in special %}<li data-date="{{ s.iso }}"><span>{{ s.date }}{% if s.reason %} <em>{{ s.reason }}</em>{% endif %}</span><span{% if s.time == "Closed" %} class="is-shut"{% endif %}>{{ s.time }}</span></li>{% endfor %}</ul>
+</div>
+{% endif %}

@@ -82,26 +82,54 @@
   }
   function toMins(t) { var a = String(t).split(":"); return parseInt(a[0], 10) * 60 + parseInt(a[1] || "0", 10); }
   function fmt(t) { var m = toMins(t), h = Math.floor(m / 60) % 24, mm = m % 60, ap = h >= 12 ? "PM" : "AM"; h = h % 12 || 12; return h + (mm ? ":" + String(mm).padStart(2, "0") : "") + " " + ap; }
-  function status(hours) {
-    var n = seattleNow(), today = hours[KEYS[n.day]] || [];
+  /* the Seattle date `ahead` days from today, as "2026-12-24" plus its weekday */
+  function seattleDate(ahead) {
+    var ymd = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Los_Angeles", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date()).split("-");
+    var d = new Date(Date.UTC(+ymd[0], +ymd[1] - 1, +ymd[2] + ahead));
+    return { iso: d.toISOString().slice(0, 10), day: d.getUTCDay() };
+  }
+  /* a day's opening times: a holiday (Christmas Eve closed, etc.) wins over the weekly hours */
+  function dayHours(hours, special, ahead) {
+    var sd = seattleDate(ahead);
+    for (var i = 0; i < special.length; i++) {
+      var s = special[i];
+      if (s && s.date === sd.iso) return { ranges: s.closed ? [] : (s.ranges || (s.open ? [{ open: s.open, close: s.close }] : [])), reason: s.reason || "Holiday" };
+    }
+    return { ranges: hours[KEYS[sd.day]] || [], reason: null };
+  }
+  function status(hours, special) {
+    special = special || [];
+    var n = seattleNow(), t = dayHours(hours, special, 0), today = t.ranges;
+    var note = t.reason ? " (" + t.reason + " hours)" : "";
     for (var i = 0; i < today.length; i++) {
       var o = toMins(today[i].open), c = toMins(today[i].close); if (c <= o) c += 1440;
-      if (n.mins >= o && n.mins < c) return { open: true, text: "Open now · until " + fmt(today[i].close) };
-      if (n.mins < o) return { open: false, text: "Opens today at " + fmt(today[i].open) };
+      if (n.mins >= o && n.mins < c) return { open: true, text: "Open now · until " + fmt(today[i].close) + note };
+      if (n.mins < o) return { open: false, text: "Opens today at " + fmt(today[i].open) + note };
     }
+    var shut = t.reason && !today.length ? "Closed today for " + t.reason : "Closed now";
     for (var d = 1; d <= 7; d++) {
-      var k = KEYS[(n.day + d) % 7], h = hours[k] || [];
-      if (h.length) return { open: false, text: "Closed now · opens " + (d === 1 ? "tomorrow" : k.charAt(0).toUpperCase() + k.slice(1)) + " " + fmt(h[0].open) };
+      var h = dayHours(hours, special, d).ranges, k = KEYS[seattleDate(d).day];
+      if (h.length) return { open: false, text: shut + " · opens " + (d === 1 ? "tomorrow" : k.charAt(0).toUpperCase() + k.slice(1)) + " " + fmt(h[0].open) };
     }
     return null;
   }
   document.querySelectorAll(".status-chip[data-hours], .status-line[data-hours]").forEach(function (el) {
     try {
-      var s = status(JSON.parse(el.getAttribute("data-hours")));
+      var s = status(JSON.parse(el.getAttribute("data-hours")), JSON.parse(el.getAttribute("data-special") || "[]"));
       if (!s) return;
       el.classList.add(s.open ? "is-open" : "is-closed");
       el.querySelector("[data-status]").textContent = s.text;
     } catch (e) {}
+  });
+
+  /* holiday hours: a day that has passed since the last build hides; an empty list hides whole */
+  var todayIso = seattleDate(0).iso;
+  document.querySelectorAll("[data-holidays]").forEach(function (box) {
+    var left = 0;
+    box.querySelectorAll("li[data-date]").forEach(function (li) {
+      if (li.getAttribute("data-date") < todayIso) li.hidden = true; else left++;
+    });
+    if (!left) box.hidden = true;
   });
 
   /* highlight today's row in hour lists */
